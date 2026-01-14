@@ -17,8 +17,8 @@ public class GameManager : ManagerBase<GameManager>
     #region Cache
     
     // private GameObject _objNoteGroup;
-    private NoteGroupScript _noteGroupScript;
-    private GameSceneUI _gameSceneUI;
+    private NoteGroupScript NoteGroupScript { get; set; }
+    private GameSceneUI GameSceneUI { get; set; }
     private float _pauseTime;
 
     #endregion
@@ -26,13 +26,13 @@ public class GameManager : ManagerBase<GameManager>
     #region Unity Methods
     private void Awake()
     {
-        // DontDestroy<GameManager>();
+        DontDestroyOnLoad(gameObject);
         _userData = new UserData();
     }
 
     private void Update()
     {
-        if (SceneLoadManager.instance.IsSceneGame())
+        if (SceneLoadManager.Instance.IsSceneGame())
         {
             gameState = GameProcess(gameState);
         }
@@ -57,11 +57,11 @@ public class GameManager : ManagerBase<GameManager>
                 break;
             case GameState.Ready:
                 // 게임 시작 전 3초 카운트다운
-                if (!_gameSceneUI.IsCountDownOn())
-                    _gameSceneUI.SetCountDown(true);
-                if (_gameSceneUI.IsFinished())
+                if (!GameSceneUI.IsCountDownOn())
+                    GameSceneUI.SetCountDown(true);
+                if (GameSceneUI.IsFinished())
                 {
-                    _gameSceneUI.CountDownOff();
+                    GameSceneUI.CountDownOff();
                     newState = GameState.Playing;
                 }
                 break;
@@ -76,25 +76,25 @@ public class GameManager : ManagerBase<GameManager>
                 if (CanFever())
                 {
                     _saveCombo = _userData.currentCombo;
-                    if (!_gameSceneUI.IsFeverOn())
-                        _gameSceneUI.StartFever(LocalDataManager.instance.gameData.FeverTimeLimit);
+                    if (!GameSceneUI.IsFeverOn())
+                        GameSceneUI.StartFever(LocalDataManager.Instance.gameData.FeverTimeLimit);
                 }
                 
                 // fever 모드 Note 처리
-                if (_gameSceneUI.IsFeverOn())
+                if (GameSceneUI.IsFeverOn())
                 {
-                    _noteGroupScript.ChangeNoteType(NoteType.RainbowApple);
+                    NoteGroupScript.ChangeNoteType(NoteType.RainbowApple);
                 }
                 
                 _time -= Time.deltaTime;    // 시간 경과 처리
-                _gameSceneUI.SetTime(_time); // 게임 UI에 남은 시간 표시
+                GameSceneUI.SetTime(_time); // 게임 UI에 남은 시간 표시
 
                 break;
             case GameState.Pause:
                 /// 게임 일시 정지 기능 구현
                 if (_pauseTime == 0)
                     _pauseTime = _time;
-                _gameSceneUI.SetPausePopup(true);
+                GameSceneUI.SetPausePopup(true);
                 _time = _pauseTime;
 
                 break;
@@ -105,11 +105,11 @@ public class GameManager : ManagerBase<GameManager>
 
                 // 게임 오버 팝업의 버튼 클릭에 따라 씬 전환 처리
                 // _gameSceneUI.SetEndingPopup(true, _userData, CleanUp(), () => { }, Application.Quit);
-                _gameSceneUI.SetEndingPopup(true, _userData);
+                GameSceneUI.SetEndingPopup(true, _userData);
                 
                 // TODO: 게임 진행 결과 히스토리 저장
                 if (!_saveHistoryDataJsonFile)
-                    _saveHistoryDataJsonFile = LocalDataManager.instance.SaveHistoryData(_userData); 
+                    _saveHistoryDataJsonFile = LocalDataManager.Instance.SaveHistoryData(_userData); 
                 // TODO: 다시하기 버튼 클릭 시 _saveHistoryDataJsonFile = false; 실행
                 
                 break;
@@ -133,8 +133,8 @@ public class GameManager : ManagerBase<GameManager>
     private bool CanFever()
     {
         return (_userData.currentCombo > 0) &&
-               (LocalDataManager.instance.gameData.FeverCombo != 0) &&
-               (_userData.currentCombo % LocalDataManager.instance.gameData.FeverCombo == 0) &&
+               (LocalDataManager.Instance.gameData.FeverCombo != 0) &&
+               (_userData.currentCombo % LocalDataManager.Instance.gameData.FeverCombo == 0) &&
                (_userData.currentCombo != _saveCombo);
     }
 
@@ -153,14 +153,14 @@ public class GameManager : ManagerBase<GameManager>
     // 게임 초기화 (점수, 콤보, 노트 그룹 오브젝트, 게임 UI 등)
     private bool Init()
     {
-        if (!SceneLoadManager.instance.IsSceneGame())
+        if (!SceneLoadManager.Instance.IsSceneGame())
         {
             // Debug.Log("게임 씬이 아닙니다.");
             return false;
         }
 
         // 게임 초기화
-        _time = LocalDataManager.instance.gameData.TimeLimit;
+        _time = LocalDataManager.Instance.gameData.TimeLimit;
         _userData = new UserData();
         _saveCombo = 0;
         
@@ -171,7 +171,7 @@ public class GameManager : ManagerBase<GameManager>
         StartCoroutine(WaitForGameSceneUI());
 
         // 모든 코루틴이 완료되면 true 반환
-        return _noteGroupScript is not null && _gameSceneUI is not null;
+        return NoteGroupScript is not null && GameSceneUI is not null;
     }
     
     // 게임 재시작 시 기존 인스턴스 삭제
@@ -179,15 +179,15 @@ public class GameManager : ManagerBase<GameManager>
     {
         // Debug.Log("CleanUp() 호출됨");
         if (gameState != GameState.GameOver) return;
-        _gameSceneUI.ResetEndingPopup();
+        GameSceneUI.ResetEndingPopup();
         _userData = new UserData();
         SetScoreComboUI(_userData);
-        _time = LocalDataManager.instance.gameData.TimeLimit;
+        _time = LocalDataManager.Instance.gameData.TimeLimit;
 
         // 노트 그룹 오브젝트 초기화
-        if (_noteGroupScript is not null)
+        if (NoteGroupScript is not null)
         {
-            _noteGroupScript.ReLoad();
+            NoteGroupScript.ReLoad();
         }
 
         // Debug.Log("CleanUp() <UNK>");
@@ -195,8 +195,8 @@ public class GameManager : ManagerBase<GameManager>
 
     private void SetScoreComboUI(UserData userData)
     {
-        _gameSceneUI.SetScore(userData.currentScore);
-        _gameSceneUI.SetCombo(userData.currentCombo);
+        GameSceneUI.SetScore(userData.currentScore);
+        GameSceneUI.SetCombo(userData.currentCombo);
     }
 
     public void InputProcess(InputType inputType)
@@ -211,7 +211,7 @@ public class GameManager : ManagerBase<GameManager>
         
         try
         {
-            if (_noteGroupScript is null)
+            if (NoteGroupScript is null)
             {
                 Debug.LogError("NoteGroup_Script not found.");
                 return;
@@ -221,33 +221,33 @@ public class GameManager : ManagerBase<GameManager>
             {
                 // 입력 처리
                 // Debug.Log("Have 버튼 클릭됨");
-                case InputType.Catch when _noteGroupScript.GetNoteType(0) == NoteType.Apple:
-                    _userData.currentScore += LocalDataManager.instance.gameData.PointApple;
+                case InputType.Catch when NoteGroupScript.GetNoteType(0) == NoteType.Apple:
+                    _userData.currentScore += LocalDataManager.Instance.gameData.PointApple;
                     _userData.currentCombo++;
                     isSuccess = true;
                     break;
-                case InputType.Catch when _noteGroupScript.GetNoteType(0) == NoteType.GoldApple:
-                    _userData.currentScore += LocalDataManager.instance.gameData.PointGoldApple;
+                case InputType.Catch when NoteGroupScript.GetNoteType(0) == NoteType.GoldApple:
+                    _userData.currentScore += LocalDataManager.Instance.gameData.PointGoldApple;
                     _userData.currentCombo++;
                     isSuccess = true;
                     break;
-                case InputType.Catch when _noteGroupScript.GetNoteType(0) == NoteType.RainbowApple:
-                    _userData.currentScore += LocalDataManager.instance.gameData.PointRainbowApple;
+                case InputType.Catch when NoteGroupScript.GetNoteType(0) == NoteType.RainbowApple:
+                    _userData.currentScore += LocalDataManager.Instance.gameData.PointRainbowApple;
                     isSuccess = true;
                     break;
                 case InputType.Catch:
-                    _userData.currentScore -= LocalDataManager.instance.gameData.PointRottenApple;
+                    _userData.currentScore -= LocalDataManager.Instance.gameData.PointRottenApple;
                     _userData.currentCombo = 0;
                     _saveCombo = 0;
                     isSuccess = false;
                     break;
                 // Debug.Log("Throw 버튼 클릭됨");
-                case InputType.Throw when _noteGroupScript.GetNoteType(0) == NoteType.RainbowApple:
-                    _userData.currentScore += LocalDataManager.instance.gameData.PointRainbowApple;
+                case InputType.Throw when NoteGroupScript.GetNoteType(0) == NoteType.RainbowApple:
+                    _userData.currentScore += LocalDataManager.Instance.gameData.PointRainbowApple;
                     isSuccess = true;
                     break;
-                case InputType.Throw when _noteGroupScript.GetNoteType(0) != NoteType.RottenApple:
-                    _userData.currentScore -= LocalDataManager.instance.gameData.PointRottenApple;
+                case InputType.Throw when NoteGroupScript.GetNoteType(0) != NoteType.RottenApple:
+                    _userData.currentScore -= LocalDataManager.Instance.gameData.PointRottenApple;
                     _userData.currentCombo = 0;
                     _saveCombo = 0;
                     isSuccess = false;
@@ -263,9 +263,9 @@ public class GameManager : ManagerBase<GameManager>
             if (_userData.highCombo < _userData.currentCombo)
                 _userData.highCombo = _userData.currentCombo;
             
-            _noteGroupScript.NoteProcess(inputType, isSuccess);
-            _gameSceneUI.SetScore(_userData.currentScore);
-            _gameSceneUI.SetCombo(_userData.currentCombo);
+            NoteGroupScript.NoteProcess(inputType, isSuccess);
+            GameSceneUI.SetScore(_userData.currentScore);
+            GameSceneUI.SetCombo(_userData.currentCombo);
         }
         catch (Exception e)
         {
@@ -294,20 +294,26 @@ public class GameManager : ManagerBase<GameManager>
     #region Coroutines
     private IEnumerator WaitForNoteGroup()
     {
-        while (_noteGroupScript is null)
+        while (NoteGroupScript is null)
         {
             yield return new WaitForSeconds(0.5f);
-            _noteGroupScript = GameSceneInit.instance.GetNoteGroupScript();
+            // NoteGroupScript = GameSceneInit.instance.GetNoteGroupScript();
         }
         
     }
     private IEnumerator WaitForGameSceneUI()
     {
-        while (_gameSceneUI is null)
+        while (GameSceneUI is null)
         {
             yield return new WaitForSeconds(0.5f);
-            _gameSceneUI = GameSceneInit.instance.GetGameSceneUI();
+            // GameSceneUI = GameSceneInit.instance.GetGameSceneUI();
         }
     }
     #endregion
+
+    public void InitializeGame(GameSceneUI gameSceneUI, NoteGroupScript noteGroupScript)
+    {
+        GameSceneUI = gameSceneUI;
+        NoteGroupScript = noteGroupScript;
+    }
 }

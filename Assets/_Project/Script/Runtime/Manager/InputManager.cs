@@ -12,7 +12,7 @@ public class InputManager : ManagerBase<InputManager>
 
     void Update()
     { 
-        if (SceneLoadManager.instance.IsSceneGame() && GameManager.instance.IsGamePlaying())
+        if (SceneLoadManager.Instance.IsSceneGame() && GameManager.Instance.IsGamePlaying())
         {
             if (_gameSceneUI is null)
                 _gameSceneUI = FindAnyObjectByType<GameSceneUI>();

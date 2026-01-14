@@ -5,12 +5,12 @@ public abstract class ManagerBase<T> : MonoBehaviour where T : ManagerBase<T>
     #region Singleton
 
     private static T _instance;
-    public static T instance
+    public static T Instance
     {
         get
         {
             if (_instance is not null) return _instance;
-            _instance = FindObjectOfType<T>();
+            _instance = FindAnyObjectByType<T>();
             if (_instance is not null) return _instance;
             var obj = new GameObject(typeof(T).Name);
             _instance = obj.AddComponent<T>();
@@ -21,12 +21,10 @@ public abstract class ManagerBase<T> : MonoBehaviour where T : ManagerBase<T>
     
     #endregion
     
-    #region Shared Methods
-
-    public bool IsInstance()
+    private void Awake()
     {
-        return true;
+        _instance ??= this as T;
+
+        DontDestroyOnLoad(gameObject);
     }
-    
-    #endregion
 }

@@ -1,3 +1,5 @@
+using System;
+using _Project.Script.Runtime.Manager;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -17,12 +19,20 @@ public class TitleSceneUI : MonoBehaviour
 
     #region OnClick Methods
     // 시작 버튼 클릭 시 호출되는 메서드
-    public void OnClickStartButton()
+    public async void OnClickStartButton()
     {
         // 게임 시작 로직
         // Debug.Log("게임 시작");
-        SceneLoadManager.instance.LoadScene(SceneType.Game);
-        
+        try
+        {
+            await SceneLoadManager.LoadSceneAdditive(SceneType.Game);
+            GUIManager.Instance.FadeOutAndLoadScreen(2);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
+        }
     }
     // 종료 버튼 클릭 시 호출되는 메서드
     public void OnClickExitButton()

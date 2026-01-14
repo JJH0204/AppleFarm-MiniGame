@@ -65,19 +65,19 @@ public class GameSceneUI : MonoBehaviour
     public void OnClick_CatchButton()
     {
         // Debug.Log("Have 버튼 클릭됨");
-        GameManager.instance.InputProcess(InputType.Catch);
+        GameManager.Instance.InputProcess(InputType.Catch);
     }
     // Throw 버튼
     public void OnClick_ThrowButton()
     {
         // Debug.Log("Throw 버튼 클릭됨");
-        GameManager.instance.InputProcess(InputType.Throw);
+        GameManager.Instance.InputProcess(InputType.Throw);
     }
     
     public void OnClick_PauseButton()
     {
         // Debug.Log("Pause 버튼 클릭됨");
-        GameManager.instance.PauseGame();
+        GameManager.Instance.PauseGame();
     }
 
     public void SetScore(int nScore)

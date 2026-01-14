@@ -316,6 +316,7 @@ public class LocalDataManager : ManagerBase<LocalDataManager>
             CreateHistoryDataFile();
         }
 #endif
+        DontDestroyOnLoad(gameObject);
     }
     
     private void Start()

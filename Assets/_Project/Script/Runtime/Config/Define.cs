@@ -18,6 +18,7 @@ public enum SceneType
     Init,   // 초기화 씬
     Title,  // 타이틀 씬
     Game,   // 게임 씬
+    GUI,    // GUI 씬
 }
 
 public enum GameState

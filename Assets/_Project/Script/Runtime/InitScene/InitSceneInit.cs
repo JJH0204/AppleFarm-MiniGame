@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using _Project.Script.Runtime.Manager;
 using UnityEngine;
 
 public class InitSceneInit : MonoBehaviour
@@ -14,28 +16,28 @@ public class InitSceneInit : MonoBehaviour
     #region Inspector Variables
     
     [Header("Managers")]
-    [SerializeField] private int initMaxCount;
-    [SerializeField] private GameObject objInitSceneUI;
+    [SerializeField] private GameObject[] managerPrefabContainer;
+    // [SerializeField] private GameObject objInitSceneUI;
     
     #endregion
 
 
     #region Unity Methods
-    private void Awake()
+    
+    private async void Start()
     {
-        _initSceneUI = objInitSceneUI.GetComponent<InitSceneUI>();
-        if (_initSceneUI is null)
+        try
         {
-            Debug.LogError("InitSceneUI not found");
+            // GUI 씬 Addtive Load
+            await SceneLoadManager.LoadSceneAdditive(SceneType.GUI);
+            
+            // 매니저 인스턴스화 코루틴 시작
+            StartCoroutine(InstanceManager());
         }
-        else
+        catch (Exception e)
         {
-            Debug.Log("InitSceneInit Awake");
+            Debug.LogError(e);
         }
-    }
-    private void Start()
-    {
-        StartCoroutine(InstanceManager());
     }
 
     #endregion
@@ -48,22 +50,29 @@ public class InitSceneInit : MonoBehaviour
         var initCount = 0;
         // 메니저 생성 대기
         yield return new WaitForSeconds(0.5f);
+        
+        var initSceneUI = GUIManager.Instance.LoadingScreen.GetComponent<InitSceneUI>();
+        
         // 메니저 생성
-        for (var i = 0; i < 4; i++)
+        foreach (var manager in managerPrefabContainer)
         {
             initCount++;
             yield return new WaitForSeconds(0.5f);
-
-            _initSceneUI.SetLoadingText($"Loading... {initCount}/{initMaxCount}");
-            _initSceneUI.SetLoadingSlider((float)initCount / initMaxCount);
+            
+            // 메니저 생성 스크립트 필요
+            Instantiate(manager);
+            
+            initSceneUI.SetLoadingText($"Loading... {initCount}/{managerPrefabContainer.Length}");
+            initSceneUI.SetLoadingSlider((float)initCount / managerPrefabContainer.Length);
         }
         yield return new WaitForSeconds(0.5f);
         // 생성 완료
-        _initSceneUI.SetLoadingText("Loading Complete");
+        initSceneUI.SetLoadingText("Loading Complete");
         yield return new WaitForSeconds(0.5f);
         
         // 씬 전환
-        SceneLoadManager.instance.LoadScene(SceneType.Title);
+        // SceneLoadManager.Instance.LoadScene(SceneType.Title);
+        GUIManager.Instance.FadeOutAndLoadScreen(1);
     }
     
     #endregion

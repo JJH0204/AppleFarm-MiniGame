@@ -1,25 +1,12 @@
+using _Project.Script.Runtime.Manager;
 using UnityEngine;
 
 public class GameSceneInit : MonoBehaviour
 {
-    #region Singleton
-    private static GameSceneInit _instance;
-
-    public static GameSceneInit instance
-    {
-        get
-        {
-            if (_instance is not null) return _instance;
-            _instance = FindObjectOfType<GameSceneInit>();
-            return _instance ?? null;
-        }
-    }
-    #endregion
-    
     #region serializeField
 
     [SerializeField] private GameObject noteGroupPrefab;
-    [SerializeField] private GameObject gameSceneUI;
+    // [SerializeField] private GameObject gameSceneUI;
     
     #endregion
 
@@ -45,7 +32,9 @@ public class GameSceneInit : MonoBehaviour
     {
         _noteGroup = Instantiate(noteGroupPrefab);
         _noteGroupScript = _noteGroup.GetComponent<NoteGroupScript>();
-        return _noteGroup is not null || _noteGroupScript is not null;
+        if (_noteGroup is not null || _noteGroupScript is not null)
+            GameManager.Instance.InitializeGame(GUIManager.Instance.GameScreen.GetComponent<GameSceneUI>(), _noteGroupScript);
+        return _noteGroup is not null && _noteGroupScript is not null;
     }
     // private void CheckInit()
     // {
@@ -55,14 +44,14 @@ public class GameSceneInit : MonoBehaviour
     //     SceneLoadManager.instance.LoadScene(SceneType.Init);
     // }
 
-    public GameSceneUI GetGameSceneUI()
-    {
-        return gameSceneUI.GetComponent<GameSceneUI>();
-    }
-    
-    public NoteGroupScript GetNoteGroupScript()
-    {
-        return _noteGroupScript;
-    }
+    // public GameSceneUI GetGameSceneUI()
+    // {
+    //     return gameSceneUI.GetComponent<GameSceneUI>();
+    // }
+    //
+    // public NoteGroupScript GetNoteGroupScript()
+    // {
+    //     return _noteGroupScript;
+    // }
     #endregion
 }

@@ -31,21 +31,21 @@ public class PausePopup : MonoBehaviour
     {
         // 게임 매니저를 통해 게임을 재개합니다.
         // GameManager.instance.RunTime();
-        GameManager.instance.KeepGoing();
+        GameManager.Instance.KeepGoing();
         gameObject.SetActive(false);
     }
     
     public void OnClickRestartButton()
     {
         // 게임 매니저를 통해 게임을 재시작합니다.
-        GameManager.instance.RestartGame();
+        GameManager.Instance.RestartGame();
         gameObject.SetActive(false);
     }
     
     public void OnClickGoTitleButton()
     {
         // 게임을 종료하고 타이틀 씬으로 이동합니다.
-        SceneLoadManager.instance.LoadScene(SceneType.Init);
+        SceneLoadManager.Instance.LoadScene(SceneType.Init);
     }
     
     public void OnClickExitButton()
