@@ -33,7 +33,7 @@ public class GameSceneInit : MonoBehaviour
     #region Unity Methods
     private void Awake()
     {
-        CheckInit();
+        // CheckInit();
         if (!Init()) Debug.LogError($"{nameof(GameSceneInit)} init failed");
     }
 
@@ -43,17 +43,17 @@ public class GameSceneInit : MonoBehaviour
     
     private bool Init()
     {
-        _noteGroup = GameObject.Instantiate(noteGroupPrefab);
+        _noteGroup = Instantiate(noteGroupPrefab);
         _noteGroupScript = _noteGroup.GetComponent<NoteGroupScript>();
         return _noteGroup is not null || _noteGroupScript is not null;
     }
-    private void CheckInit()
-    {
-        var managers = FindObjectsByType<ManagerBase>(FindObjectsSortMode.None);
-        if (managers.Length >= 1) return;
-        // 생성되된 매니저가 없다면 Init씬으로 이동
-        SceneLoadManager.instance.LoadScene(SceneType.Init);
-    }
+    // private void CheckInit()
+    // {
+    //     var managers = FindObjectsByType<ManagerBase>(FindObjectsSortMode.None);
+    //     if (managers.Length >= 1) return;
+    //     // 생성되된 매니저가 없다면 Init씬으로 이동
+    //     SceneLoadManager.instance.LoadScene(SceneType.Init);
+    // }
 
     public GameSceneUI GetGameSceneUI()
     {

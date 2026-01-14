@@ -18,7 +18,7 @@ public class TitleSceneInit : MonoBehaviour
     #region Unity Methods
     private void Awake()
     {
-        _isInit = CheckInit();
+        // _isInit = CheckInit();
     }
     
     private void Start()
@@ -37,13 +37,13 @@ public class TitleSceneInit : MonoBehaviour
     #endregion
 
     #region Methods
-    private static bool CheckInit()
-    {
-        var managers = FindObjectsByType<ManagerBase<>>(FindObjectsSortMode.None);
-        if (managers.Length >= 1) return true;
-        // 생성되된 매니저가 없다면 Init씬으로 이동
-        SceneLoadManager.instance.LoadScene(SceneType.Init);
-        return false;
-    }
+    // private static bool CheckInit()
+    // {
+    //     var managers = FindObjectsByType<ManagerBase<>>(FindObjectsSortMode.None);
+    //     if (managers.Length >= 1) return true;
+    //     // 생성되된 매니저가 없다면 Init씬으로 이동
+    //     SceneLoadManager.instance.LoadScene(SceneType.Init);
+    //     return false;
+    // }
     #endregion
 }
